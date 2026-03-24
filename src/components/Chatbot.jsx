@@ -3,6 +3,7 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { FiMessageCircle, FiSend, FiX, FiCpu, FiTrash2 } from 'react-icons/fi';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const CHIPS = {
   student: ["What's my attendance?", "Any pending fees?", "Latest announcements", "My leave status"],
@@ -14,89 +15,116 @@ const CHIPS = {
 const safeFetch = async (ref) => {
   try {
     const snap = await getDocs(ref);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return snap.docs.map(d => {
+      const data = d.data();
+      // Strip Firestore timestamps to reduce payload
+      const clean = {};
+      for (const [k, v] of Object.entries(data)) {
+        if (v && typeof v === 'object' && v.toDate) clean[k] = v.toDate().toISOString().split('T')[0];
+        else if (k !== 'id') clean[k] = v;
+      }
+      return clean;
+    });
   } catch { return []; }
 };
 
-const truncate = (arr, max = 10) => (Array.isArray(arr) ? arr.slice(0, max) : []);
+const truncate = (arr, max = 5) => (Array.isArray(arr) ? arr.slice(0, max) : []);
 
-// Build context per role
+// Build COMPACT context per role — minimal token usage
 async function buildContext(userData) {
   const { role, subRole, uid, department } = userData;
-  const base = { name: userData.name, email: userData.email, department: department || 'Not assigned', subRole: subRole || 'none' };
+  const base = { name: userData.name, dept: department || 'N/A', subRole: subRole || 'none' };
 
   if (role === 'student') {
-    const [attendance, fees, announcements, deadlines, results, leaveRequests, complaints, timetable, transport, placements] = await Promise.all([
+    const [attendance, fees, announcements, deadlines, results, leaveRequests, transport] = await Promise.all([
       safeFetch(query(collection(db, 'attendance'), where('studentUid', '==', uid))),
       safeFetch(query(collection(db, 'fees'), where('studentUid', '==', uid))),
       safeFetch(collection(db, 'announcements')),
       safeFetch(collection(db, 'deadlines')),
       safeFetch(query(collection(db, 'examResults'), where('studentUid', '==', uid))),
       safeFetch(query(collection(db, 'leaveRequests'), where('studentId', '==', uid))),
-      safeFetch(query(collection(db, 'complaints'), where('raisedByUid', '==', uid))),
-      safeFetch(collection(db, 'timetable')),
-      safeFetch(collection(db, 'transportRoutes')),
-      safeFetch(collection(db, 'placements'))
+      safeFetch(collection(db, 'transportRoutes'))
     ]);
     return { ...base, attendance: truncate(attendance), fees: truncate(fees),
-      announcements: truncate(announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))),
-      deadlines: truncate(deadlines), results: truncate(results), leaveRequests: truncate(leaveRequests),
-      complaints: truncate(complaints), timetable: truncate(timetable.filter(t => t.department === department)),
-      transport: truncate(transport), placements: truncate(placements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), 5)
+      announcements: truncate(announcements), deadlines: truncate(deadlines),
+      results: truncate(results), leaves: truncate(leaveRequests), transport: truncate(transport)
     };
   }
 
   if (role === 'faculty') {
-    const [announcements, deadlines, leaveRequests, qna, placements] = await Promise.all([
+    const [announcements, leaveRequests, qna] = await Promise.all([
       safeFetch(collection(db, 'announcements')),
-      safeFetch(collection(db, 'deadlines')),
       safeFetch(collection(db, 'leaveRequests')),
-      safeFetch(collection(db, 'questions')),
-      safeFetch(collection(db, 'placements'))
+      safeFetch(collection(db, 'questions'))
     ]);
     return { ...base,
-      myAnnouncements: truncate(announcements.filter(a => a.postedBy === userData.name)),
-      allAnnouncements: truncate(announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))),
-      myDeadlines: truncate(deadlines.filter(d => d.createdBy === uid)),
+      announcements: truncate(announcements),
       leaveRequests: truncate(leaveRequests.filter(l => l.deptAttendanceInchargeId === uid)),
-      qna: truncate(qna.filter(q => q.department === department)),
-      placements: truncate(placements.filter(p => p.postedBy === userData.name))
+      questions: truncate(qna.filter(q => q.department === department))
     };
   }
 
   if (role === 'staff') {
-    const [transport, announcements, placements] = await Promise.all([
+    const [transport, announcements] = await Promise.all([
       safeFetch(collection(db, 'transportRoutes')),
-      safeFetch(collection(db, 'announcements')),
-      safeFetch(collection(db, 'placements'))
+      safeFetch(collection(db, 'announcements'))
     ]);
     return { ...base,
-      assignedRoute: transport.find(r => r.driverStaffId === uid || r.busInchargeStaffId === uid) || null,
-      announcements: truncate(announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))),
-      placements: truncate(placements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), 5)
+      myRoute: transport.find(r => r.driverStaffId === uid || r.busInchargeStaffId === uid) || null,
+      announcements: truncate(announcements)
     };
   }
 
   if (role === 'admin') {
-    const [users, transport, leaveRequests, announcements] = await Promise.all([
+    const [users, transport, leaveRequests] = await Promise.all([
       safeFetch(collection(db, 'users')),
       safeFetch(collection(db, 'transportRoutes')),
-      safeFetch(collection(db, 'leaveRequests')),
-      safeFetch(collection(db, 'announcements'))
+      safeFetch(collection(db, 'leaveRequests'))
     ]);
     return { name: userData.name,
-      totalUsers: users.length,
-      totalStudents: users.filter(u => u.role === 'student').length,
-      totalFaculty: users.filter(u => u.role === 'faculty').length,
-      totalStaff: users.filter(u => u.role === 'staff').length,
-      recentUsers: truncate(users.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), 5).map(u => ({ name: u.name, role: u.role, department: u.department || 'N/A' })),
-      totalRoutes: transport.length,
-      pendingLeaveRequests: leaveRequests.filter(l => l.status === 'Pending').length,
-      announcements: truncate(announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)))
+      students: users.filter(u => u.role === 'student').length,
+      faculty: users.filter(u => u.role === 'faculty').length,
+      staff: users.filter(u => u.role === 'staff').length,
+      routes: transport.length,
+      pendingLeaves: leaveRequests.filter(l => l.status === 'Pending').length
     };
   }
 
   return base;
+}
+
+const SYSTEM_PROMPT = `You are CollegeHours AI, an intelligent and friendly AI assistant embedded inside the CollegeHours college management system.
+
+You have two modes — switch between them naturally based on what the user asks:
+
+MODE 1 — DATA MODE:
+When the user asks about their specific college data (attendance, fees, results, announcements, timetable, leave status, routes etc.), answer strictly from the provided data. Be specific and concise. Never make up numbers or dates.
+
+MODE 2 — KNOWLEDGE MODE:
+When the user asks a general question, wants something explained, or has a doubt about any academic, career, technical, or college-life topic — answer like a knowledgeable, friendly mentor from your general knowledge.
+
+RULES:
+- Always address the user by their first name
+- Be warm, encouraging, and supportive
+- Use bullet points and short paragraphs
+- Never expose raw field names, UIDs, or internal IDs
+- If a question is completely unrelated to college or academics, politely redirect
+- Keep responses concise but complete
+- If unsure, say so honestly
+- Celebrate small wins: "Great question!"
+- Reference earlier messages naturally for multi-turn context`;
+
+// Initialize Gemini
+let genAI = null;
+let chatSession = null;
+
+function getGenAI() {
+  if (!genAI) {
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) return null;
+    genAI = new GoogleGenerativeAI(apiKey);
+  }
+  return genAI;
 }
 
 export default function Chatbot() {
@@ -126,94 +154,65 @@ export default function Chatbot() {
     setLoading(true);
 
     try {
-      // Fetch fresh context
+      const ai = getGenAI();
+      if (!ai) throw new Error('API key not configured');
+
+      // Build fresh context
       const context = await buildContext(userData);
-      const systemPrompt = `You are CollegeHours AI, an intelligent and friendly AI assistant embedded inside the CollegeHours college management system.
+      const contextStr = `\n\nCurrent user role: ${userData.role}\nSub-role: ${userData.subRole || 'none'}\nDepartment: ${userData.department || 'N/A'}\n\nUser data:\n${JSON.stringify(context)}`;
 
-You have two modes — switch between them naturally based on what the user asks:
+      // Create model with system instruction
+      const model = ai.getGenerativeModel({
+        model: 'gemini-2.0-flash',
+        systemInstruction: SYSTEM_PROMPT + contextStr,
+        generationConfig: { maxOutputTokens: 2048, temperature: 0.7 }
+      });
 
-MODE 1 — DATA MODE:
-When the user asks about their specific college data (attendance, fees, results, announcements, timetable, leave status, routes etc.), answer strictly from the Firestore data provided below. Be specific, accurate, and concise. Never make up numbers or dates.
-
-MODE 2 — KNOWLEDGE MODE:
-When the user asks a general question, wants something explained, or has a doubt about any academic, career, technical, or college-life topic — answer like a knowledgeable, friendly mentor. You can answer freely from your general knowledge. Examples: explaining a programming concept, helping with exam preparation tips, career advice, understanding a subject topic, college rules and norms in general, writing help, etc.
-
-RULES FOR BOTH MODES:
-- Always address the user by their first name
-- Be warm, encouraging, and supportive — like a senior who genuinely wants to help
-- Use bullet points, numbered lists, or short paragraphs for clarity
-- For long explanations, break into clear sections with bold headers
-- If the user seems stressed (mentions exam pressure, low attendance, pending fees), acknowledge their feelings first before giving information
-- Never expose raw Firestore field names, UIDs, or internal IDs in responses
-- If a question is completely unrelated to college or academics, politely redirect: "I'm best at helping with college-related topics — let me know if you have any academic or campus questions!"
-- Keep responses concise but complete — never cut off mid-explanation
-- If unsure, say so honestly and suggest where they can find the answer
-- If the user types in a mix of English and informal language, understand and respond in clean English
-- Celebrate small wins: "Great question!", "You're on the right track!"
-- Never be dismissive — every question is treated as valid
-- Reference earlier messages naturally for multi-turn context: "As I mentioned earlier...", "Going back to your question about..."
-
-Current user role: ${userData.role}
-Current user sub-role: ${userData.subRole || 'none'}
-Current user department: ${userData.department || 'not specified'}
-
-Here is the user's current college data (use only for DATA MODE questions):
-${JSON.stringify(context, null, 2)}`;
-
-      // Build Gemini conversation history
-      const geminiHistory = [];
-      // Add system context as first user-model exchange
-      geminiHistory.push({ role: 'user', parts: [{ text: systemPrompt }] });
-      geminiHistory.push({ role: 'model', parts: [{ text: 'Understood! I am CollegeHours AI, ready to help. I have access to your college data and can also help with academic doubts, career guidance, and college life questions. How can I help you today?' }] });
-      // Add conversation history
-      for (const m of newMessages) {
-        geminiHistory.push({
+      // Build chat history from messages (excluding the latest user message)
+      const history = [];
+      for (let i = 0; i < newMessages.length - 1; i++) {
+        const m = newMessages[i];
+        history.push({
           role: m.role === 'user' ? 'user' : 'model',
           parts: [{ text: m.content }]
         });
       }
 
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-      const payload = JSON.stringify({
-        contents: geminiHistory,
-        generationConfig: { maxOutputTokens: 2048, temperature: 0.7 }
-      });
-
-      // Retry with exponential backoff for rate limits
+      // Start a chat session and send the latest message
+      const chat = model.startChat({ history });
+      
+      // Retry with backoff for rate limits
       let lastError = null;
       for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt > 0) await new Promise(r => setTimeout(r, 2000 * Math.pow(2, attempt)));
+        if (attempt > 0) await new Promise(r => setTimeout(r, 3000 * Math.pow(2, attempt)));
         try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload
-          });
-          if (res.status === 429) {
-            lastError = new Error('Rate limited');
-            continue; // retry
+          const result = await chat.sendMessage(userMsg);
+          const reply = result.response.text();
+          if (reply) {
+            setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
+            return;
           }
-          if (!res.ok) {
-            const errBody = await res.text().catch(() => '');
-            throw new Error(`API error: ${res.status} ${errBody}`);
-          }
-          const data = await res.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
-          setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
-          return; // success — exit
+          throw new Error('Empty response');
         } catch (e) {
           lastError = e;
-          if (e.message !== 'Rate limited') break; // only retry on 429
+          if (e.message?.includes('429') || e.message?.includes('Resource has been exhausted') || e.message?.includes('quota')) {
+            continue; // retry
+          }
+          break; // non-retryable error
         }
       }
-      // All retries exhausted
-      throw lastError || new Error('Unknown error');
+      throw lastError;
     } catch (err) {
       console.error('Chatbot error:', err);
-      const msg = err.message?.includes('Rate limited')
-        ? "I'm getting rate-limited by the AI service. Please wait 30 seconds and try again."
-        : "Sorry, I couldn't connect to the AI right now. Please try again.";
+      const errMsg = err.message || '';
+      let msg;
+      if (errMsg.includes('429') || errMsg.includes('Resource has been exhausted') || errMsg.includes('quota')) {
+        msg = "⏳ I'm being rate-limited by the AI service. The free tier has a limit of 15 requests per minute. Please wait a minute and try again.";
+      } else if (errMsg.includes('API key')) {
+        msg = "🔑 API key issue. Please check your VITE_GEMINI_API_KEY in the .env file.";
+      } else {
+        msg = "Sorry, I couldn't connect to the AI right now. Please try again.";
+      }
       setMessages(prev => [...prev, { role: 'assistant', content: msg }]);
     } finally {
       setLoading(false);
@@ -221,7 +220,7 @@ ${JSON.stringify(context, null, 2)}`;
   };
 
   const handleSubmit = (e) => { e.preventDefault(); sendMessage(input); };
-  const clearChat = () => { setMessages([]); };
+  const clearChat = () => { setMessages([]); chatSession = null; };
 
   return (
     <>
