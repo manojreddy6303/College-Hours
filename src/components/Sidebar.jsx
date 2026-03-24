@@ -45,7 +45,6 @@ export default function Sidebar() {
   // FACULTY — Default + Sub-Role Extras
   // ——————————————————————————
   if (role === 'faculty') {
-    // Default faculty modules
     menuItems.push(
       { name: 'Home', path: '/faculty', icon: FiHome },
       { name: 'Announcements', path: '/faculty/announcements', icon: FiBell },
@@ -53,7 +52,6 @@ export default function Sidebar() {
       { name: 'Q&A', path: '/faculty/qa', icon: FiMessageSquare },
       { name: 'Fees', path: '/faculty/fees', icon: FaRupeeSign }
     );
-    // Sub-role additions
     if (subRole === 'hod') {
       menuItems.push(
         { name: 'Department', path: '/faculty/department', icon: FiGrid },
@@ -69,14 +67,10 @@ export default function Sidebar() {
       );
     }
     if (subRole === 'placement_officer') {
-      menuItems.push(
-        { name: 'Placements', path: '/faculty/placements', icon: FiBriefcase }
-      );
+      menuItems.push({ name: 'Placements', path: '/faculty/placements', icon: FiBriefcase });
     }
     if (subRole === 'research_faculty') {
-      menuItems.push(
-        { name: 'Research', path: '/faculty/research', icon: FiBookOpen }
-      );
+      menuItems.push({ name: 'Research', path: '/faculty/research', icon: FiBookOpen });
     }
   }
 
@@ -84,7 +78,6 @@ export default function Sidebar() {
   // STUDENT — Default + Sub-Role Extras
   // ——————————————————————————
   if (role === 'student') {
-    // Default student modules
     menuItems.push(
       { name: 'Home', path: '/student', icon: FiHome },
       { name: 'Announcements', path: '/student/announcements', icon: FiBell },
@@ -100,7 +93,6 @@ export default function Sidebar() {
       { name: 'Lost & Found', path: '/student/lost-found', icon: FiBox },
       { name: 'Placements', path: '/student/placements', icon: FiBriefcase }
     );
-    // Sub-role additions
     if (subRole === 'student_council' || subRole === 'cultural_head') {
       menuItems.push({ name: 'Student Events', path: '/student/events', icon: FiStar });
     }
@@ -129,23 +121,25 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="w-[240px] bg-[#f0f7ff] border-r border-[#e0efff] flex-col h-full z-10 shrink-0 hidden md:flex">
-        <div className="p-6 overflow-hidden">
-          <h1 className="text-2xl font-black text-primary tracking-tight truncate flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">CH</div>
+      {/* Desktop Sidebar (Premium Light Theme) */}
+      <aside className="w-[260px] bg-white border-r border-slate-200/60 flex-col h-full z-10 shrink-0 hidden md:flex shadow-[4px_0_24px_-12px_rgba(0,0,0,0.02)]">
+        <div className="p-7 overflow-hidden flex items-center gap-3">
+          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-white font-black shadow-lg shadow-primary/30 shrink-0">
+            CH
+          </div>
+          <h1 className="text-[20px] font-black tracking-tight text-slate-900 truncate">
             CollegeHours
           </h1>
         </div>
         
         {/* Sub-role badge */}
         {subRole && (
-          <div className="mx-4 mb-2 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-lg">
-            <p className="text-[10px] font-black uppercase tracking-widest text-amber-600">{subRole.replace(/_/g, ' ')}</p>
+          <div className="mx-6 mb-4 px-3 py-1.5 bg-slate-50 border border-slate-200/60 rounded-lg flex items-center justify-center">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 truncate">{subRole.replace(/_/g, ' ')}</p>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto py-2 px-4 flex flex-col gap-1.5 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto py-2 px-5 flex flex-col gap-1 custom-scrollbar">
           {menuItems.map((item) => (
             <NavLink
               key={item.name}
@@ -153,60 +147,63 @@ export default function Sidebar() {
               end={item.name === 'Home'}
               className={({ isActive }) =>
                 clsx(
-                  "flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all duration-200",
+                  "flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all duration-200 select-none",
                   isActive 
-                    ? "bg-primary text-white shadow-md shadow-blue-500/20" 
-                    : "text-slate-600 hover:bg-blue-100/50 hover:text-slate-900"
+                    ? "bg-indigo-50/80 text-primary shadow-sm ring-1 ring-primary/10" 
+                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                 )
               }
             >
-              <item.icon className="text-lg shrink-0" />
+              <item.icon className={({ isActive }) => clsx("text-[18px] shrink-0 transition-transform duration-300", isActive && "scale-110")} />
               <span className="truncate">{item.name}</span>
             </NavLink>
           ))}
         </div>
 
-        <div className="p-5 border-t border-[#e0efff] bg-white/50 backdrop-blur-sm">
-          <NavLink to={`/${role}/profile`} className="flex items-center gap-3 mb-4 overflow-hidden group hover:bg-white rounded-xl p-2 transition-colors cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold shrink-0 border border-blue-200 group-hover:shadow-sm transition-all">
+        {/* User Profile Section */}
+        <div className="p-5 border-t border-slate-200/60 bg-slate-50/50 mt-auto">
+          <div className="flex items-center gap-3 mb-4 p-2 rounded-xl transition-colors">
+            <div className="w-10 h-10 rounded-full bg-indigo-100 text-primary flex items-center justify-center font-bold shrink-0 border border-indigo-200/50 shadow-sm">
               {initials}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-bold text-slate-900 truncate">{name}</p>
-              <p className="text-xs font-semibold text-slate-500 capitalize truncate">
-                {role} {subRole ? `• ${subRole.replace(/_/g, ' ')}` : ''}
+              <p className="text-xs font-medium text-slate-500 capitalize truncate">
+                {role}
               </p>
             </div>
-          </NavLink>
+          </div>
           <button 
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-200 shadow-sm hover:shadow hover:text-red-600 hover:border-red-200 rounded-xl transition-all"
+            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-[13px] font-bold text-slate-600 bg-white border border-slate-200/80 shadow-sm hover:shadow-md hover:text-red-600 hover:border-red-200 rounded-xl transition-all select-none"
           >
-            <FiLogOut /> Sign Out
+            <FiLogOut size={16} /> Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Mobile Bottom Tab Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 flex items-center overflow-x-auto px-2 py-2 z-50 shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)] no-scrollbar gap-1">
-        {menuItems.slice(0, 8).map((item) => (
-          <NavLink
-            key={item.name}
-            to={item.path}
-            end={item.name === 'Home'}
-            className={({ isActive }) =>
-              clsx(
-                "flex flex-col items-center justify-center min-w-[64px] px-2 py-2 rounded-xl text-[10px] font-bold transition-all duration-200 gap-1",
-                isActive 
-                  ? "text-primary bg-blue-50" 
-                  : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-              )
-            }
-          >
-            <item.icon size={20} className="shrink-0 transition-transform" />
-            <span className="truncate w-full text-center">{item.name}</span>
-          </NavLink>
-        ))}
+      {/* Mobile Bottom Tab Bar (Glassmorphic) */}
+      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white/80 backdrop-blur-xl border-t border-slate-200/80 flex items-center overflow-x-auto px-2 py-2 z-50 shadow-[0_-8px_30px_-15px_rgba(0,0,0,0.1)] custom-scrollbar gap-1 pointer-events-auto">
+        <div className="flex gap-1 min-w-max mx-auto px-2">
+          {menuItems.slice(0, 6).map((item) => (
+            <NavLink
+              key={item.name}
+              to={item.path}
+              end={item.name === 'Home'}
+              className={({ isActive }) =>
+                clsx(
+                  "flex flex-col items-center justify-center min-w-[70px] px-2 py-2.5 rounded-2xl text-[10px] font-bold transition-all duration-300 gap-1.5",
+                  isActive 
+                    ? "text-primary bg-indigo-50/80 shadow-sm ring-1 ring-primary/10" 
+                    : "text-slate-500 hover:text-slate-900 active:scale-95"
+                )
+              }
+            >
+              <item.icon size={20} className={clsx("shrink-0 transition-transform duration-300", ({ isActive }) => isActive && "scale-110")} />
+              <span className="truncate w-full text-center">{item.name}</span>
+            </NavLink>
+          ))}
+        </div>
       </nav>
     </>
   );

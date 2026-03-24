@@ -141,21 +141,21 @@ export default function UserManagement() {
       </div>
 
       {/* PART 5 — Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
         {[
-          { label: 'Total Users', count: stats.total, icon: FiUsers, border: 'border-slate-800', bg: 'bg-slate-100', color: 'text-slate-600', tab: 'all' },
-          { label: 'Students', count: stats.student, icon: FiUserCheck, border: 'border-primary', bg: 'bg-blue-50', color: 'text-blue-600', tab: 'student' },
-          { label: 'Faculty', count: stats.faculty, icon: FiBriefcase, border: 'border-green-500', bg: 'bg-green-50', color: 'text-green-600', tab: 'faculty' },
-          { label: 'Staff', count: stats.staff, icon: FiAperture, border: 'border-amber-500', bg: 'bg-amber-50', color: 'text-amber-600', tab: 'staff' },
+          { label: 'Total Users', count: stats.total, icon: FiUsers, border: 'border-slate-200', bg: 'bg-slate-100', color: 'text-slate-700', activeRing: 'ring-slate-400/30', tab: 'all' },
+          { label: 'Students', count: stats.student, icon: FiUserCheck, border: 'border-blue-200', bg: 'bg-blue-50', color: 'text-blue-600', activeRing: 'ring-blue-400/30', tab: 'student' },
+          { label: 'Faculty', count: stats.faculty, icon: FiBriefcase, border: 'border-indigo-200', bg: 'bg-indigo-50', color: 'text-indigo-600', activeRing: 'ring-indigo-400/30', tab: 'faculty' },
+          { label: 'Staff', count: stats.staff, icon: FiAperture, border: 'border-purple-200', bg: 'bg-purple-50', color: 'text-purple-600', activeRing: 'ring-purple-400/30', tab: 'staff' },
         ].map(c => (
           <div key={c.tab} onClick={() => setActiveTab(c.tab)}
-            className={`card p-5 flex items-center justify-between border-l-4 ${c.border} cursor-pointer hover:shadow-md transition-all ${activeTab === c.tab ? 'ring-2 ring-primary/30 shadow-md' : ''}`}>
+            className={`card p-6 flex flex-row items-center justify-between cursor-pointer group transition-all duration-300 ${activeTab === c.tab ? `ring-2 ${c.activeRing} shadow-md scale-[1.02] bg-white` : 'hover:shadow-md hover:-translate-y-1 bg-slate-50/50'}`}>
             <div>
-              <p className="text-sm font-semibold text-slate-500 mb-1">{c.label}</p>
-              <h3 className="text-3xl font-black text-slate-900">{c.count}</h3>
+              <p className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-1.5">{c.label}</p>
+              <h3 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">{c.count}</h3>
             </div>
-            <div className={`w-12 h-12 rounded-full ${c.bg} flex items-center justify-center ${c.color}`}>
-              <c.icon size={24} />
+            <div className={`w-14 h-14 rounded-2xl ${c.bg} flex items-center justify-center ${c.color} transition-transform duration-300 group-hover:scale-110 ${activeTab === c.tab ? 'scale-110 shadow-sm' : ''}`}>
+              <c.icon size={26} />
             </div>
           </div>
         ))}

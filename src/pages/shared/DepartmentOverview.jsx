@@ -6,9 +6,9 @@ import { FiGrid, FiUsers, FiBell, FiPlus, FiTrash2, FiCalendar, FiCheck, FiX } f
 import { clsx } from 'clsx';
 
 const statusColors = {
-  Pending: 'bg-amber-100 text-amber-800',
-  Approved: 'bg-green-100 text-green-800',
-  Rejected: 'bg-red-100 text-red-800'
+  Pending: 'bg-amber-50 text-amber-700 border-amber-200',
+  Approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Rejected: 'bg-rose-50 text-rose-700 border-rose-200'
 };
 
 const fmtDate = (d) => {
@@ -105,49 +105,58 @@ export default function DepartmentOverview() {
   const faculty = users.filter(u => u.role === 'faculty');
   const students = users.filter(u => u.role === 'student');
 
-  if (loading) return <div className="p-8 text-slate-500">Loading department overview...</div>;
+  if (loading) return <div className="p-8 text-slate-500 animate-pulse">Loading department overview...</div>;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center pb-4 border-b border-card-border">
+    <div className="space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><FiGrid className="text-primary" /> Department Overview</h1>
-          <p className="text-slate-500 mt-1">
-            {isHod && hodDept ? `${hodDept} — Faculty and student records.` : 'Department-wide announcements and records.'}
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <FiGrid className="text-primary" />
+            Department Overview
+          </h1>
+          <p className="text-slate-500 mt-2 font-medium">
+            {isHod && hodDept ? `${hodDept} Department Records` : 'Platform-wide faculty and student records'}
           </p>
         </div>
-        <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 bg-primary hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
-          <FiPlus /> Post Notice
+        <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-xl text-[14px] font-bold shadow-md shadow-primary/20 transition-all">
+          <FiPlus size={18} /> Post Notice
         </button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="card p-5 border-l-4 border-l-green-500 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center"><FiUsers size={22} className="text-green-600" /></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="card p-6 flex items-center justify-between group cursor-default">
           <div>
-            <p className="text-slate-500 text-sm font-semibold">Faculty</p>
-            <h3 className="text-3xl font-black text-slate-900">{faculty.length}</h3>
+            <p className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-1.5">Faculty Members</p>
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">{faculty.length}</h3>
+          </div>
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+            <FiUsers size={26} />
           </div>
         </div>
-        <div className="card p-5 border-l-4 border-l-primary flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center"><FiUsers size={22} className="text-primary" /></div>
+        <div className="card p-6 flex items-center justify-between group cursor-default">
           <div>
-            <p className="text-slate-500 text-sm font-semibold">Students</p>
-            <h3 className="text-3xl font-black text-slate-900">{students.length}</h3>
+            <p className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-1.5">Students</p>
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">{students.length}</h3>
+          </div>
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+            <FiUsers size={26} />
           </div>
         </div>
       </div>
 
       {/* Post Notice Form */}
       {showForm && (
-        <div className="card p-6 border-l-4 border-l-primary">
-          <h2 className="text-lg font-bold mb-4">Post Department Notice</h2>
+        <div className="card p-6 border-2 border-primary/20 bg-indigo-50/30 animate-in fade-in slide-in-from-top-4 shadow-lg shadow-indigo-100/50">
+          <h2 className="text-lg font-bold text-slate-900 mb-4 tracking-tight">Post Department Notice</h2>
           <form onSubmit={handlePost} className="space-y-4">
-            <textarea required rows={3} value={notice} onChange={e => setNotice(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary outline-none resize-none" placeholder="Write your department notice..." />
+            <textarea required rows={3} value={notice} onChange={e => setNotice(e.target.value)} 
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/40 focus:border-primary outline-none resize-none shadow-sm text-sm bg-white" 
+              placeholder="Type your official notice here..." />
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setShowForm(false)} className="px-5 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-medium">Cancel</button>
-              <button type="submit" className="px-5 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-blue-700">Post</button>
+              <button type="button" onClick={() => setShowForm(false)} className="px-5 py-2.5 text-slate-600 hover:bg-slate-100 rounded-xl text-[14px] font-bold transition-all">Cancel</button>
+              <button type="submit" className="px-5 py-2.5 bg-primary text-white rounded-xl text-[14px] font-bold shadow-md hover:bg-primary-hover transition-all">Post Notice</button>
             </div>
           </form>
         </div>
@@ -155,58 +164,64 @@ export default function DepartmentOverview() {
 
       {/* HOD — Unassigned Leave Requests */}
       {isHod && unassignedLeaves.length > 0 && (
-        <div className="card overflow-hidden border-l-4 border-l-amber-500">
-          <div className="px-6 py-4 border-b border-card-border bg-amber-50 flex items-center gap-2">
-            <FiCalendar className="text-amber-600" />
-            <h2 className="font-bold text-amber-800">Unassigned Leave Requests ({unassignedLeaves.length})</h2>
+        <div className="card overflow-hidden border-2 border-amber-200/50 shadow-md shadow-amber-100/30">
+          <div className="px-6 py-5 border-b border-card-border bg-amber-50/50 flex items-center gap-3">
+            <div className="p-2 bg-amber-100 rounded-lg text-amber-700">
+              <FiCalendar size={18} />
+            </div>
+            <div>
+              <h2 className="font-bold text-slate-900 tracking-tight">Unassigned Leave Requests</h2>
+              <p className="text-[12px] text-amber-700 font-medium">{unassignedLeaves.length} pending • Requires HOD approval</p>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <thead className="bg-white text-slate-500 border-b border-slate-100">
                 <tr>
-                  <th className="px-5 py-3 font-bold">Student</th>
-                  <th className="px-5 py-3 font-bold">From</th>
-                  <th className="px-5 py-3 font-bold">To</th>
-                  <th className="px-5 py-3 font-bold">Reason</th>
-                  <th className="px-5 py-3 font-bold">Status</th>
-                  <th className="px-5 py-3 font-bold text-right">Action</th>
+                  <th className="px-6 py-4 text-[12px] font-bold uppercase tracking-wider">Student</th>
+                  <th className="px-6 py-4 text-[12px] font-bold uppercase tracking-wider">Duration</th>
+                  <th className="px-6 py-4 text-[12px] font-bold uppercase tracking-wider">Reason</th>
+                  <th className="px-6 py-4 text-[12px] font-bold uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-[12px] font-bold uppercase tracking-wider text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 bg-white">
                 {unassignedLeaves.map(req => (
-                  <tr key={req.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-5 py-3">
+                  <tr key={req.id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-6 py-4">
                       <p className="font-bold text-slate-900">{req.studentName}</p>
-                      <p className="text-[10px] text-slate-500">{req.studentEmail}</p>
+                      <p className="text-[11px] text-slate-500 font-mono mt-0.5">{req.studentEmail}</p>
                     </td>
-                    <td className="px-5 py-3 font-medium">{fmtDate(req.fromDate)}</td>
-                    <td className="px-5 py-3 font-medium">{fmtDate(req.toDate)}</td>
-                    <td className="px-5 py-3 max-w-[200px] truncate" title={req.reason}>{req.reason}</td>
-                    <td className="px-5 py-3">
-                      <span className={clsx("px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider", statusColors[req.status])}>
+                    <td className="px-6 py-4">
+                      <p className="font-bold text-slate-700">{fmtDate(req.fromDate)}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">to {fmtDate(req.toDate)}</p>
+                    </td>
+                    <td className="px-6 py-4 max-w-[200px] truncate text-slate-600" title={req.reason}>{req.reason}</td>
+                    <td className="px-6 py-4">
+                      <span className={clsx("px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border", statusColors[req.status])}>
                         {req.status}
                       </span>
-                      {req.advisorRemark && <p className="text-[10px] text-slate-500 mt-1 italic">"{req.advisorRemark}"</p>}
+                      {req.advisorRemark && <p className="text-[10px] text-slate-500 mt-1 italic leading-tight">"{req.advisorRemark}"</p>}
                     </td>
-                    <td className="px-5 py-3 text-right">
+                    <td className="px-6 py-4 text-right">
                       {req.status === 'Pending' ? (
-                        <div className="flex items-center gap-1.5 justify-end">
+                        <div className="flex items-center gap-2 justify-end">
                           {rejectId === req.id ? (
-                            <div className="flex items-center gap-1">
-                              <input value={remark} onChange={e => setRemark(e.target.value)} placeholder="Reason..."
-                                className="w-28 px-2 py-1 text-xs border border-slate-300 rounded-md outline-none focus:ring-1 focus:ring-primary" />
-                              <button onClick={() => handleReject(req.id)} className="p-1.5 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors"><FiX size={12} /></button>
-                              <button onClick={() => { setRejectId(null); setRemark(''); }} className="text-[10px] text-slate-500 underline">Cancel</button>
+                            <div className="flex items-center gap-2">
+                              <input value={remark} onChange={e => setRemark(e.target.value)} placeholder="Reason for rejection..."
+                                className="w-32 px-3 py-1.5 text-xs border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-red-100 focus:border-red-400 bg-white" />
+                              <button onClick={() => handleReject(req.id)} className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors shadow-sm"><FiX size={14} /></button>
+                              <button onClick={() => { setRejectId(null); setRemark(''); }} className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 ml-1">Cancel</button>
                             </div>
                           ) : (
                             <>
-                              <button onClick={() => handleApprove(req.id)} className="p-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors" title="Approve"><FiCheck size={14} /></button>
-                              <button onClick={() => setRejectId(req.id)} className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors" title="Reject"><FiX size={14} /></button>
+                              <button onClick={() => handleApprove(req.id)} className="flex items-center justify-center w-8 h-8 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-xl hover:bg-emerald-100 hover:scale-105 transition-all shadow-sm" title="Approve"><FiCheck size={16} /></button>
+                              <button onClick={() => setRejectId(req.id)} className="flex items-center justify-center w-8 h-8 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl hover:bg-rose-100 hover:scale-105 transition-all shadow-sm" title="Reject"><FiX size={16} /></button>
                             </>
                           )}
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400 font-bold uppercase">Reviewed</span>
+                        <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider bg-slate-100 px-3 py-1 rounded-lg">Reviewed</span>
                       )}
                     </td>
                   </tr>
@@ -217,43 +232,80 @@ export default function DepartmentOverview() {
         </div>
       )}
 
-      {/* Department Notices */}
-      <div className="card overflow-hidden">
-        <div className="px-6 py-4 border-b border-card-border bg-slate-50 flex items-center gap-2">
-          <FiBell className="text-slate-600" />
-          <h2 className="font-bold text-slate-800">Department Notices</h2>
-        </div>
-        {notices.length === 0 && <p className="p-8 text-center text-slate-400 italic">No notices posted yet.</p>}
-        <ul className="divide-y divide-card-border">
-          {notices.map(n => (
-            <li key={n.id} className="px-6 py-4 flex items-start gap-3">
-              <div className="flex-1">
-                <p className="text-slate-800 text-sm">{n.content}</p>
-                <p className="text-[10px] text-slate-400 mt-1">By {n.postedBy} • {new Date(n.createdAt).toLocaleString()}</p>
+      {/* Faculty and Notices Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Department Notices */}
+        <div className="card overflow-hidden flex flex-col h-[500px]">
+          <div className="px-6 py-5 border-b border-slate-100 bg-white flex items-center gap-3 shrink-0">
+            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+              <FiBell size={18} />
+            </div>
+            <h2 className="font-bold text-slate-900 tracking-tight">Notice Board</h2>
+          </div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50/30">
+            {notices.length === 0 && (
+              <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                <FiBell size={32} className="mb-3 opacity-20" />
+                <p className="font-medium text-sm">No notices posted yet.</p>
               </div>
-              <button onClick={async () => { await deleteDoc(doc(db, 'dept_notices', n.id)); fetchData(); }} className="p-1 text-slate-400 hover:text-red-600 rounded"><FiTrash2 size={14} /></button>
-            </li>
-          ))}
-        </ul>
-      </div>
+            )}
+            <ul className="divide-y divide-slate-100">
+              {notices.map(n => (
+                <li key={n.id} className="px-6 py-4 flex items-start gap-4 hover:bg-white transition-colors group">
+                  <div className="flex-1">
+                    <p className="text-slate-800 text-[14px] leading-relaxed">{n.content}</p>
+                    <p className="text-[11px] text-slate-400 mt-2 font-medium">By {n.postedBy} • {new Date(n.createdAt).toLocaleDateString()} {new Date(n.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                  </div>
+                  <button onClick={async () => { await deleteDoc(doc(db, 'dept_notices', n.id)); fetchData(); }} 
+                    className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100">
+                    <FiTrash2 size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-      {/* Faculty Members */}
-      <div className="card overflow-hidden">
-        <div className="px-6 py-4 border-b border-card-border bg-slate-50">
-          <h2 className="font-bold text-slate-800 flex items-center gap-2"><FiUsers /> Faculty Members ({faculty.length})</h2>
-        </div>
-        {faculty.length === 0 && <p className="p-6 text-center text-slate-400 italic">No faculty found in this department.</p>}
-        <ul className="divide-y divide-card-border">
-          {faculty.map(f => (
-            <li key={f.id} className="px-6 py-3 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">{(f.name || 'F')[0].toUpperCase()}</div>
-              <div>
-                <p className="font-bold text-slate-900 text-sm">{f.name}</p>
-                <p className="text-[10px] text-slate-500">{f.email} {f.subRole && <span className="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold ml-1">{f.subRole.replace(/_/g, ' ')}</span>}</p>
+        {/* Faculty Members */}
+        <div className="card overflow-hidden flex flex-col h-[500px]">
+          <div className="px-6 py-5 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                <FiUsers size={18} />
               </div>
-            </li>
-          ))}
-        </ul>
+              <h2 className="font-bold text-slate-900 tracking-tight">Faculty Roster</h2>
+            </div>
+            <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-bold">{faculty.length}</span>
+          </div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50/30">
+            {faculty.length === 0 && (
+              <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                <FiUsers size={32} className="mb-3 opacity-20" />
+                <p className="font-medium text-sm">No faculty assigned.</p>
+              </div>
+            )}
+            <ul className="divide-y divide-slate-100">
+              {faculty.map(f => (
+                <li key={f.id} className="px-6 py-4 flex items-center gap-4 hover:bg-white transition-colors">
+                  <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold shadow-sm border border-indigo-200/50 shrink-0">
+                    {(f.name || 'F')[0].toUpperCase()}
+                  </div>
+                  <div className="overflow-hidden">
+                    <p className="font-bold text-slate-900 text-sm truncate">{f.name}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <p className="text-[12px] text-slate-500 truncate">{f.email}</p>
+                      {f.subRole && (
+                        <span className="bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0">
+                          {f.subRole.replace(/_/g, ' ')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   );
