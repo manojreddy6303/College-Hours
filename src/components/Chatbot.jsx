@@ -160,22 +160,35 @@ Current user department: ${userData.department || 'not specified'}
 Here is the user's current college data (use only for DATA MODE questions):
 ${JSON.stringify(context, null, 2)}`;
 
-      const apiMessages = newMessages.map(m => ({ role: m.role, content: m.content }));
+      // Build Gemini conversation history
+      const geminiHistory = [];
+      // Add system context as first user-model exchange
+      geminiHistory.push({ role: 'user', parts: [{ text: systemPrompt }] });
+      geminiHistory.push({ role: 'model', parts: [{ text: 'Understood! I am CollegeHours AI, ready to help. I have access to your college data and can also help with academic doubts, career guidance, and college life questions. How can I help you today?' }] });
+      // Add conversation history
+      for (const m of newMessages) {
+        geminiHistory.push({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.content }]
+        });
+      }
 
-      const res = await fetch('/api/claude/v1/messages', {
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 2048,
-          system: systemPrompt,
-          messages: apiMessages
+          contents: geminiHistory,
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.7 }
         })
       });
 
-      if (!res.ok) throw new Error(`API error: ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`API error: ${res.status} ${errBody}`);
+      }
       const data = await res.json();
-      const reply = data?.content?.[0]?.text || "Sorry, I couldn't generate a response.";
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
       setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch (err) {
       console.error('Chatbot error:', err);
