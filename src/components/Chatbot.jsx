@@ -3,7 +3,6 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { FiMessageCircle, FiSend, FiX, FiCpu, FiTrash2 } from 'react-icons/fi';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const CHIPS = {
   student: ["What's my attendance?", "Any pending fees?", "Latest announcements", "My leave status"],
@@ -17,7 +16,6 @@ const safeFetch = async (ref) => {
     const snap = await getDocs(ref);
     return snap.docs.map(d => {
       const data = d.data();
-      // Strip Firestore timestamps to reduce payload
       const clean = {};
       for (const [k, v] of Object.entries(data)) {
         if (v && typeof v === 'object' && v.toDate) clean[k] = v.toDate().toISOString().split('T')[0];
@@ -30,7 +28,7 @@ const safeFetch = async (ref) => {
 
 const truncate = (arr, max = 5) => (Array.isArray(arr) ? arr.slice(0, max) : []);
 
-// Build COMPACT context per role — minimal token usage
+// Build compact context per role
 async function buildContext(userData) {
   const { role, subRole, uid, department } = userData;
   const base = { name: userData.name, dept: department || 'N/A', subRole: subRole || 'none' };
@@ -105,27 +103,16 @@ When the user asks a general question, wants something explained, or has a doubt
 
 RULES:
 - Always address the user by their first name
-- Be warm, encouraging, and supportive
-- Use bullet points and short paragraphs
+- Be warm, encouraging, and supportive — like a senior who genuinely wants to help
+- Use bullet points, numbered lists, or short paragraphs for clarity
+- For long explanations, break into clear sections with bold headers
+- If the user seems stressed, acknowledge their feelings first before giving information
 - Never expose raw field names, UIDs, or internal IDs
 - If a question is completely unrelated to college or academics, politely redirect
 - Keep responses concise but complete
 - If unsure, say so honestly
-- Celebrate small wins: "Great question!"
+- Celebrate small wins: "Great question!", "You're on the right track!"
 - Reference earlier messages naturally for multi-turn context`;
-
-// Initialize Gemini
-let genAI = null;
-let chatSession = null;
-
-function getGenAI() {
-  if (!genAI) {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-    if (!apiKey) return null;
-    genAI = new GoogleGenerativeAI(apiKey);
-  }
-  return genAI;
-}
 
 export default function Chatbot() {
   const { userData } = useAuth();
@@ -154,73 +141,46 @@ export default function Chatbot() {
     setLoading(true);
 
     try {
-      const ai = getGenAI();
-      if (!ai) throw new Error('API key not configured');
-
       // Build fresh context
       const context = await buildContext(userData);
-      const contextStr = `\n\nCurrent user role: ${userData.role}\nSub-role: ${userData.subRole || 'none'}\nDepartment: ${userData.department || 'N/A'}\n\nUser data:\n${JSON.stringify(context)}`;
+      const fullSystemPrompt = SYSTEM_PROMPT + `\n\nCurrent user: ${userData.name}\nRole: ${userData.role}\nSub-role: ${userData.subRole || 'none'}\nDepartment: ${userData.department || 'N/A'}\n\nUser data:\n${JSON.stringify(context)}`;
 
-      // Create model with system instruction
-      const model = ai.getGenerativeModel({
-        model: 'gemini-2.0-flash',
-        systemInstruction: SYSTEM_PROMPT + contextStr,
-        generationConfig: { maxOutputTokens: 2048, temperature: 0.7 }
+      // Build OpenAI-compatible messages array
+      const apiMessages = [
+        { role: 'system', content: fullSystemPrompt },
+        ...newMessages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }))
+      ];
+
+      // Call Groq via Vite proxy
+      const res = await fetch('/api/groq/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: apiMessages,
+          max_tokens: 2048,
+          temperature: 0.7
+        })
       });
 
-      // Build chat history from messages (excluding the latest user message)
-      const history = [];
-      for (let i = 0; i < newMessages.length - 1; i++) {
-        const m = newMessages[i];
-        history.push({
-          role: m.role === 'user' ? 'user' : 'model',
-          parts: [{ text: m.content }]
-        });
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`API error: ${res.status} ${errBody}`);
       }
 
-      // Start a chat session and send the latest message
-      const chat = model.startChat({ history });
-      
-      // Retry with backoff for rate limits
-      let lastError = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt > 0) await new Promise(r => setTimeout(r, 3000 * Math.pow(2, attempt)));
-        try {
-          const result = await chat.sendMessage(userMsg);
-          const reply = result.response.text();
-          if (reply) {
-            setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
-            return;
-          }
-          throw new Error('Empty response');
-        } catch (e) {
-          lastError = e;
-          if (e.message?.includes('429') || e.message?.includes('Resource has been exhausted') || e.message?.includes('quota')) {
-            continue; // retry
-          }
-          break; // non-retryable error
-        }
-      }
-      throw lastError;
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't generate a response.";
+      setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch (err) {
       console.error('Chatbot error:', err);
-      const errMsg = err.message || '';
-      let msg;
-      if (errMsg.includes('429') || errMsg.includes('Resource has been exhausted') || errMsg.includes('quota')) {
-        msg = "⏳ I'm being rate-limited by the AI service. The free tier has a limit of 15 requests per minute. Please wait a minute and try again.";
-      } else if (errMsg.includes('API key')) {
-        msg = "🔑 API key issue. Please check your VITE_GEMINI_API_KEY in the .env file.";
-      } else {
-        msg = "Sorry, I couldn't connect to the AI right now. Please try again.";
-      }
-      setMessages(prev => [...prev, { role: 'assistant', content: msg }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: "Sorry, I couldn't connect to the AI right now. Please try again." }]);
     } finally {
       setLoading(false);
     }
   };
 
   const handleSubmit = (e) => { e.preventDefault(); sendMessage(input); };
-  const clearChat = () => { setMessages([]); chatSession = null; };
+  const clearChat = () => { setMessages([]); };
 
   return (
     <>
