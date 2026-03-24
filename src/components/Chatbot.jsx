@@ -162,14 +162,9 @@ ${JSON.stringify(context, null, 2)}`;
 
       const apiMessages = newMessages.map(m => ({ role: m.role, content: m.content }));
 
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
+      const res = await fetch('/api/claude/v1/messages', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': import.meta.env.VITE_ANTHROPIC_API_KEY,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
           max_tokens: 2048,
@@ -180,13 +175,14 @@ ${JSON.stringify(context, null, 2)}`;
 
       if (!res.ok) throw new Error(`API error: ${res.status}`);
       const data = await res.json();
-      const reply = data.content?.[0]?.text || "Sorry, I couldn't generate a response.";
+      const reply = data?.content?.[0]?.text || "Sorry, I couldn't generate a response.";
       setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch (err) {
       console.error('Chatbot error:', err);
       setMessages(prev => [...prev, { role: 'assistant', content: "Sorry, I couldn't connect to the AI right now. Please try again." }]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleSubmit = (e) => { e.preventDefault(); sendMessage(input); };
