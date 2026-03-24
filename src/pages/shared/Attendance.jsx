@@ -112,15 +112,15 @@ export default function Attendance() {
     setLeaveMsg('');
     try {
       // Find class advisor for the student's department
-      let classAdvisorId = null;
+      let deptAttendanceInchargeId = null;
       let noAdvisor = false;
       if (userData.department) {
         const usersSnap = await getDocs(collection(db, 'users'));
         const advisor = usersSnap.docs.map(d => d.data()).find(
-          u => u.role === 'faculty' && u.subRole === 'class_advisor' && u.department === userData.department
+          u => u.role === 'faculty' && u.subRole === 'dept_attendance_incharge' && u.department === userData.department
         );
         if (advisor) {
-          classAdvisorId = advisor.uid;
+          deptAttendanceInchargeId = advisor.uid;
         } else {
           noAdvisor = true;
         }
@@ -136,7 +136,7 @@ export default function Attendance() {
         reason: leaveReason,
         supportingNote: leaveNote || '',
         status: 'Pending',
-        classAdvisorId,
+        deptAttendanceInchargeId,
         createdAt: new Date()
       });
 

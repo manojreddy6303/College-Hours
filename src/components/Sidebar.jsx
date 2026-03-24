@@ -8,7 +8,7 @@ import {
   FiHome, FiUsers, FiBell, FiCalendar, FiMessageSquare, 
   FiAlertCircle, FiClock, FiCheckSquare, FiAward, FiTruck, 
   FiCoffee, FiBox, FiUser, FiLogOut, FiBriefcase, FiGrid, 
-  FiStar, FiActivity, FiHeart, FiBookOpen
+  FiStar, FiActivity, FiHeart, FiBookOpen, FiMap
 } from 'react-icons/fi';
 import { FaRupeeSign } from 'react-icons/fa';
 
@@ -35,7 +35,10 @@ export default function Sidebar() {
   // ADMIN
   // ——————————————————————————
   if (role === 'admin') {
-    menuItems.push({ name: 'User Management', path: '/admin/users', icon: FiUsers });
+    menuItems.push(
+      { name: 'User Management', path: '/admin/users', icon: FiUsers },
+      { name: 'Transport Management', path: '/admin/transport', icon: FiMap }
+    );
   }
 
   // ——————————————————————————
@@ -57,7 +60,7 @@ export default function Sidebar() {
         { name: 'Timetable', path: '/faculty/timetable', icon: FiClock }
       );
     }
-    if (subRole === 'class_advisor') {
+    if (subRole === 'dept_attendance_incharge') {
       menuItems.push(
         { name: 'Leave Requests', path: '/faculty/leave-requests', icon: FiCalendar },
         { name: 'Complaints', path: '/faculty/complaints', icon: FiAlertCircle },
@@ -119,11 +122,8 @@ export default function Sidebar() {
   // ——————————————————————————
   if (role === 'staff') {
     menuItems.push({ name: 'Home', path: '/staff', icon: FiHome });
-    if (subRole === 'fee_staff') menuItems.push({ name: 'Fees', path: '/staff/fees', icon: FaRupeeSign });
-    if (subRole === 'transportation_staff') menuItems.push({ name: 'Transport', path: '/staff/transport', icon: FiTruck });
-    if (subRole === 'canteen_staff') menuItems.push({ name: 'Canteen', path: '/staff/canteen', icon: FiCoffee });
-    if (subRole === 'attendance_staff') menuItems.push({ name: 'Attendance', path: '/staff/attendance', icon: FiCheckSquare });
-    if (subRole === 'exam_staff') menuItems.push({ name: 'Results', path: '/staff/exams', icon: FiAward });
+    if (subRole === 'placement_staff') menuItems.push({ name: 'Placements', path: '/staff/placements', icon: FiBriefcase });
+    if (subRole === 'driver_staff' || subRole === 'bus_incharge_staff') menuItems.push({ name: 'My Route', path: '/staff/my-route', icon: FiTruck });
     menuItems.push({ name: 'Profile', path: '/staff/profile', icon: FiUser });
   }
 

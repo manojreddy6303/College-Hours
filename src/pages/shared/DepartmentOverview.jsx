@@ -56,7 +56,7 @@ export default function DepartmentOverview() {
   // Real-time listener for unassigned leave requests (HOD only)
   useEffect(() => {
     if (!isHod || !hodDept) return;
-    const q = query(collection(db, 'leaveRequests'), where('classAdvisorId', '==', null));
+    const q = query(collection(db, 'leaveRequests'), where('deptAttendanceInchargeId', '==', null));
     const unsub = onSnapshot(q, (snap) => {
       const data = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .filter(r => r.department === hodDept)

@@ -27,7 +27,7 @@ export default function LeaveRequests() {
 
   useEffect(() => {
     if (!userData?.uid) return;
-    const q = query(collection(db, 'leaveRequests'), where('classAdvisorId', '==', userData.uid));
+    const q = query(collection(db, 'leaveRequests'), where('deptAttendanceInchargeId', '==', userData.uid));
     const unsub = onSnapshot(q, (snap) => {
       const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       data.sort((a, b) => {

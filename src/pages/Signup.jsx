@@ -100,7 +100,7 @@ export default function Signup() {
             >
               <option value="student">Student</option>
               <option value="faculty">Faculty</option>
-              <option value="staff">Administrative Staff</option>
+              <option value="staff">Staff</option>
             </select>
             <p className="text-[10px] text-slate-500 mt-1 italic">* Admin will assign specific sub-roles after registration.</p>
           </div>

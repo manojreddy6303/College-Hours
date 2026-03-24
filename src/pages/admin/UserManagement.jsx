@@ -4,9 +4,9 @@ import { db } from '../../firebase';
 import { FiUsers, FiUserCheck, FiBriefcase, FiAperture, FiTrash2 } from 'react-icons/fi';
 
 // Sub-roles per primary role
-const FACULTY_SUB_ROLES = ['hod', 'class_advisor', 'placement_officer', 'research_faculty'];
+const FACULTY_SUB_ROLES = ['hod', 'dept_attendance_incharge', 'placement_officer', 'research_faculty'];
 const STUDENT_SUB_ROLES = ['student_council', 'class_representative', 'sports_captain', 'cultural_head', 'nss_volunteer'];
-const STAFF_SUB_ROLES = ['fee_staff', 'canteen_staff', 'transportation_staff', 'attendance_staff', 'exam_staff'];
+const STAFF_SUB_ROLES = ['placement_staff', 'administrative_staff', 'driver_staff', 'bus_incharge_staff'];
 
 const getSubRoleOptions = (role) => {
   if (role === 'faculty') return FACULTY_SUB_ROLES;

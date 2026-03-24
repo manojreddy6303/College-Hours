@@ -10,6 +10,7 @@ import Signup from './pages/Signup';
 
 // Admin Pages
 import UserManagement from './pages/admin/UserManagement';
+import TransportManagement from './pages/admin/TransportManagement';
 
 // Shared Pages
 import Home from './pages/shared/Home';
@@ -34,6 +35,7 @@ import Sports from './pages/shared/Sports';
 import NSS from './pages/shared/NSS';
 import Research from './pages/shared/Research';
 import LeaveRequests from './pages/shared/LeaveRequests';
+import MyRoute from './pages/shared/MyRoute';
 
 // A simple component to redirect users to their role-specific dashboard
 const HomeRedirect = () => {
@@ -60,6 +62,7 @@ export default function App() {
             
             {/* Admin Routes */}
             <Route path="admin/users" element={<ProtectedRoute allowedRoles={['admin']}><UserManagement /></ProtectedRoute>} />
+            <Route path="admin/transport" element={<ProtectedRoute allowedRoles={['admin']}><TransportManagement /></ProtectedRoute>} />
             <Route path="admin/profile" element={<ProtectedRoute allowedRoles={['admin']}><Profile /></ProtectedRoute>} />
             
             {/* Faculty Routes - Default */}
@@ -102,11 +105,8 @@ export default function App() {
 
             {/* Staff Routes */}
             <Route path="staff" element={<ProtectedRoute allowedRoles={['staff']}><Home /></ProtectedRoute>} />
-            <Route path="staff/fees" element={<ProtectedRoute allowedRoles={['staff']} allowedSubRole="fee_staff"><Fees /></ProtectedRoute>} />
-            <Route path="staff/transport" element={<ProtectedRoute allowedRoles={['staff']} allowedSubRole="transportation_staff"><Transport /></ProtectedRoute>} />
-            <Route path="staff/canteen" element={<ProtectedRoute allowedRoles={['staff']} allowedSubRole="canteen_staff"><Canteen /></ProtectedRoute>} />
-            <Route path="staff/attendance" element={<ProtectedRoute allowedRoles={['staff']} allowedSubRole="attendance_staff"><Attendance /></ProtectedRoute>} />
-            <Route path="staff/exams" element={<ProtectedRoute allowedRoles={['staff']} allowedSubRole="exam_staff"><Results /></ProtectedRoute>} />
+            <Route path="staff/placements" element={<ProtectedRoute allowedRoles={['staff']}><Placements /></ProtectedRoute>} />
+            <Route path="staff/my-route" element={<ProtectedRoute allowedRoles={['staff']}><MyRoute /></ProtectedRoute>} />
             <Route path="staff/profile" element={<ProtectedRoute allowedRoles={['staff']}><Profile /></ProtectedRoute>} />
           </Route>
         </Routes>

@@ -140,5 +140,10 @@ service cloud.firestore {
       allow create: if isStudent();
       allow update: if isFaculty();
     }
+
+    match /transportRoutes/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
   }
 }

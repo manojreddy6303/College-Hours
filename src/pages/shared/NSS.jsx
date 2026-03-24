@@ -7,7 +7,7 @@ import { FiHeart, FiPlus, FiTrash2, FiCalendar, FiMapPin, FiCheckCircle } from '
 export default function NSS() {
   const { userData } = useAuth();
   const isVolunteer = userData?.role === 'student' && userData?.subRole === 'nss_volunteer';
-  const canAdvisoryView = userData?.role === 'faculty' && userData?.subRole === 'class_advisor';
+  const canAdvisoryView = userData?.role === 'faculty' && userData?.subRole === 'dept_attendance_incharge';
   const [activities, setActivities] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
