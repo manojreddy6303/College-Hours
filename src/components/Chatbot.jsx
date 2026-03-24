@@ -174,25 +174,47 @@ ${JSON.stringify(context, null, 2)}`;
       }
 
       const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: geminiHistory,
-          generationConfig: { maxOutputTokens: 2048, temperature: 0.7 }
-        })
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+      const payload = JSON.stringify({
+        contents: geminiHistory,
+        generationConfig: { maxOutputTokens: 2048, temperature: 0.7 }
       });
 
-      if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(`API error: ${res.status} ${errBody}`);
+      // Retry with exponential backoff for rate limits
+      let lastError = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) await new Promise(r => setTimeout(r, 2000 * Math.pow(2, attempt)));
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload
+          });
+          if (res.status === 429) {
+            lastError = new Error('Rate limited');
+            continue; // retry
+          }
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`API error: ${res.status} ${errBody}`);
+          }
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
+          setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
+          return; // success — exit
+        } catch (e) {
+          lastError = e;
+          if (e.message !== 'Rate limited') break; // only retry on 429
+        }
       }
-      const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
-      setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
+      // All retries exhausted
+      throw lastError || new Error('Unknown error');
     } catch (err) {
       console.error('Chatbot error:', err);
-      setMessages(prev => [...prev, { role: 'assistant', content: "Sorry, I couldn't connect to the AI right now. Please try again." }]);
+      const msg = err.message?.includes('Rate limited')
+        ? "I'm getting rate-limited by the AI service. Please wait 30 seconds and try again."
+        : "Sorry, I couldn't connect to the AI right now. Please try again.";
+      setMessages(prev => [...prev, { role: 'assistant', content: msg }]);
     } finally {
       setLoading(false);
     }
