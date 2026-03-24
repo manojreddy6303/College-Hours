@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AlertProvider } from './contexts/AlertContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -36,6 +37,7 @@ import NSS from './pages/shared/NSS';
 import Research from './pages/shared/Research';
 import LeaveRequests from './pages/shared/LeaveRequests';
 import MyRoute from './pages/shared/MyRoute';
+import Appointments from './pages/shared/Appointments';
 
 // A simple component to redirect users to their role-specific dashboard
 const HomeRedirect = () => {
@@ -52,7 +54,8 @@ const HomeRedirect = () => {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <AlertProvider>
+        <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
@@ -71,6 +74,7 @@ export default function App() {
             <Route path="faculty/deadlines" element={<ProtectedRoute allowedRoles={['faculty']}><Deadlines /></ProtectedRoute>} />
             <Route path="faculty/qa" element={<ProtectedRoute allowedRoles={['faculty']}><QA /></ProtectedRoute>} />
             <Route path="faculty/fees" element={<ProtectedRoute allowedRoles={['faculty']}><Fees /></ProtectedRoute>} />
+            <Route path="faculty/appointments" element={<ProtectedRoute allowedRoles={['faculty']}><Appointments /></ProtectedRoute>} />
             <Route path="faculty/profile" element={<ProtectedRoute allowedRoles={['faculty']}><Profile /></ProtectedRoute>} />
 
             {/* Faculty Sub-Role Routes */}
@@ -96,6 +100,7 @@ export default function App() {
             <Route path="student/canteen" element={<ProtectedRoute allowedRoles={['student']}><Canteen /></ProtectedRoute>} />
             <Route path="student/lost-found" element={<ProtectedRoute allowedRoles={['student']}><LostFound /></ProtectedRoute>} />
             <Route path="student/profile" element={<ProtectedRoute allowedRoles={['student']}><Profile /></ProtectedRoute>} />
+            <Route path="student/appointments" element={<ProtectedRoute allowedRoles={['student']}><Appointments /></ProtectedRoute>} />
             <Route path="student/placements" element={<ProtectedRoute allowedRoles={['student']}><Placements /></ProtectedRoute>} />
 
             {/* Student Sub-Role Routes */}
@@ -111,6 +116,7 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
+      </AlertProvider>
     </AuthProvider>
   );
 }

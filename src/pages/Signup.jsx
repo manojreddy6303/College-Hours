@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import AnimatedLogo from '../components/AnimatedLogo';
 
 const DEPARTMENTS = [
   'Computer Science and Engineering',
@@ -69,9 +70,13 @@ export default function Signup() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-page-bg py-10">
       <div className="card w-full max-w-md p-8 shadow-md">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-slate-900 mb-1">Create Account</h1>
-          <p className="text-slate-500 text-sm">Join CollegeHours today.</p>
+        <div className="text-center mb-6 flex flex-col items-center">
+          <AnimatedLogo className="w-12 h-12 mb-3" />
+          <h1 className="text-4xl mb-2 flex justify-center w-full" style={{ fontFamily: "'Lobster', cursive" }}>
+            <span className="text-[#E62C27]">College</span>
+            <span className="text-[#1685C8]">Hours</span>
+          </h1>
+          <p className="text-slate-500 font-medium text-sm">Join CollegeHours today.</p>
         </div>
         
         {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-6">{error}</div>}

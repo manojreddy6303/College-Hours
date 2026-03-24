@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { collection, getDocs, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { FiStar, FiPlus, FiTrash2, FiCalendar, FiMapPin } from 'react-icons/fi';
@@ -39,11 +39,21 @@ export default function StudentEvents() {
         title, eventType, venue, date, desc,
         postedBy: userData.name,
         subRole: userData.subRole,
+        attendees: [],
         createdAt: new Date().toISOString()
       });
       setTitle(''); setVenue(''); setDate(''); setDesc('');
       setShowForm(false);
     } catch (err) { console.error(err); }
+  };
+
+  const handleRegister = async (eventId) => {
+    try {
+      await updateDoc(doc(db, 'student_events', eventId), {
+        attendees: arrayUnion(userData.uid)
+      });
+      fetchEvents();
+    } catch (err) { console.error("Registration error:", err); }
   };
 
   const typeColors = {
@@ -118,6 +128,21 @@ export default function StudentEvents() {
               </div>
             </div>
             {ev.desc && <p className="text-sm text-slate-600 mb-3">{ev.desc}</p>}
+            
+            <div className="mt-2 mb-3">
+              {ev.attendees?.includes(userData.uid) ? (
+                <button disabled className="bg-emerald-100 text-emerald-800 px-4 py-1.5 rounded-lg text-xs font-bold w-full sm:w-auto">
+                  ✓ Registered
+                </button>
+              ) : (
+                <button 
+                  onClick={() => handleRegister(ev.id)}
+                  className="bg-primary hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors w-full sm:w-auto shadow-sm"
+                >
+                  Register Now
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-3 text-xs text-slate-500 font-semibold border-t border-slate-100 pt-3">
               {ev.venue && <span className="flex items-center gap-1"><FiMapPin size={11} /> {ev.venue}</span>}
               {ev.date && <span className="flex items-center gap-1"><FiCalendar size={11} /> {new Date(ev.date).toLocaleDateString()}</span>}

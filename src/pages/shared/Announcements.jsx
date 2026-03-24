@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { FiPlus, FiEdit2, FiAlertCircle, FiInfo, FiBell } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiAlertCircle, FiInfo, FiBell, FiTrash2 } from 'react-icons/fi';
 import { formatDistanceToNow } from 'date-fns';
 import { clsx } from 'clsx';
 

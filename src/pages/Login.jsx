@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth, db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import AnimatedLogo from '../components/AnimatedLogo';
 
 export default function Login() {
   const [loginType, setLoginType] = useState('student'); // student, faculty, staff, admin
@@ -51,8 +52,12 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-page-bg">
       <div className="card w-full max-w-md p-8 shadow-lg border border-slate-100">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-black text-primary mb-2 tracking-tight">CollegeHours</h1>
+        <div className="text-center mb-8 flex flex-col items-center">
+          <AnimatedLogo className="w-16 h-16 mb-4" />
+          <h1 className="text-4xl mb-2 flex justify-center w-full" style={{ fontFamily: "'Lobster', cursive" }}>
+            <span className="text-[#E62C27]">College</span>
+            <span className="text-[#1685C8]">Hours</span>
+          </h1>
           <p className="text-slate-500 font-medium italic text-sm">Forged in Assignments and Attendance</p>
         </div>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useAlerts } from '../contexts/AlertContext';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
 import { clsx } from 'clsx';
@@ -12,8 +13,11 @@ import {
 } from 'react-icons/fi';
 import { FaRupeeSign } from 'react-icons/fa';
 
+import AnimatedLogo from './AnimatedLogo';
+
 export default function Sidebar() {
   const { userData } = useAuth();
+  const { unreadCount } = useAlerts();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -49,7 +53,8 @@ export default function Sidebar() {
       { name: 'Home', path: '/faculty', icon: FiHome },
       { name: 'Announcements', path: '/faculty/announcements', icon: FiBell },
       { name: 'Deadlines', path: '/faculty/deadlines', icon: FiCalendar },
-      { name: 'Q&A', path: '/faculty/qa', icon: FiMessageSquare },
+      { name: 'Doubt Desk', path: '/faculty/qa', icon: FiMessageSquare },
+      { name: 'Appointments', path: '/faculty/appointments', icon: FiCalendar },
       { name: 'Fees', path: '/faculty/fees', icon: FaRupeeSign }
     );
     if (subRole === 'hod') {
@@ -82,7 +87,8 @@ export default function Sidebar() {
       { name: 'Home', path: '/student', icon: FiHome },
       { name: 'Announcements', path: '/student/announcements', icon: FiBell },
       { name: 'Deadlines', path: '/student/deadlines', icon: FiCalendar },
-      { name: 'Q&A', path: '/student/qa', icon: FiMessageSquare },
+      { name: 'Doubt Desk', path: '/student/qa', icon: FiMessageSquare },
+      { name: 'Appointments', path: '/student/appointments', icon: FiCalendar },
       { name: 'Fees', path: '/student/fees', icon: FaRupeeSign },
       { name: 'Complaints', path: '/student/complaints', icon: FiAlertCircle },
       { name: 'Timetable', path: '/student/timetable', icon: FiClock },
@@ -123,12 +129,13 @@ export default function Sidebar() {
     <>
       {/* Desktop Sidebar (Premium Light Theme) */}
       <aside className="w-[260px] bg-white border-r border-slate-200/60 flex-col h-full z-10 shrink-0 hidden md:flex shadow-[4px_0_24px_-12px_rgba(0,0,0,0.02)]">
-        <div className="p-7 overflow-hidden flex items-center gap-3">
-          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-white font-black shadow-lg shadow-primary/30 shrink-0">
-            CH
-          </div>
-          <h1 className="text-[20px] font-black tracking-tight text-slate-900 truncate">
-            CollegeHours
+        <div className="p-6 overflow-hidden">
+          <h1 className="text-[22px] font-black tracking-tight flex items-center gap-2 truncate">
+            <AnimatedLogo className="w-8 h-8 shrink-0" playOnSidebarToggle={false} />
+            <span style={{ fontFamily: "'Lobster', cursive" }} className="tracking-wide font-normal pt-1 drop-shadow-sm">
+              <span className="text-[#E62C27]">College</span>
+              <span className="text-[#1685C8]">Hours</span>
+            </span>
           </h1>
         </div>
         
@@ -155,7 +162,14 @@ export default function Sidebar() {
               }
             >
               <item.icon className={({ isActive }) => clsx("text-[18px] shrink-0 transition-transform duration-300", isActive && "scale-110")} />
-              <span className="truncate">{item.name}</span>
+              <div className="flex-1 flex items-center justify-between min-w-0">
+                <span className="truncate">{item.name}</span>
+                {item.name === 'Home' && role === 'student' && unreadCount > 0 && (
+                  <span className="shrink-0 ml-2 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[20px] text-center shadow-[0_2px_8px_-2px_rgba(239,68,68,0.6)]">
+                    {unreadCount}
+                  </span>
+                )}
+              </div>
             </NavLink>
           ))}
         </div>
@@ -199,7 +213,14 @@ export default function Sidebar() {
                 )
               }
             >
-              <item.icon size={20} className={clsx("shrink-0 transition-transform duration-300", ({ isActive }) => isActive && "scale-110")} />
+              <div className="relative">
+                <item.icon size={20} className={clsx("shrink-0 transition-transform duration-300", ({ isActive }) => isActive && "scale-110")} />
+                {item.name === 'Home' && role === 'student' && unreadCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-[8px] font-black px-1 py-0.5 rounded-full min-w-[14px] text-center shadow-md">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </div>
               <span className="truncate w-full text-center">{item.name}</span>
             </NavLink>
           ))}

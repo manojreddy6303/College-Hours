@@ -83,8 +83,8 @@ export default function QA() {
     <div className="space-y-6 max-w-4xl mx-auto">
       <div className="pb-4 border-b border-card-border flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Q&A Board</h1>
-          <p className="text-slate-500 mt-1">Get answers directly from the faculty.</p>
+          <h1 className="text-2xl font-bold text-slate-900">Doubt Desk</h1>
+          <p className="text-slate-500 mt-1">Clear your doubts directly with the faculty.</p>
         </div>
       </div>
 
@@ -92,7 +92,7 @@ export default function QA() {
       {isStudent && (
         <div className="card p-5 bg-white mb-8 border-l-4 border-l-primary shadow-sm">
           <h2 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-            <FiMessageSquare className="text-primary" /> Ask a Question
+            <FiMessageSquare className="text-primary" /> Ask a Doubt
           </h2>
           <form onSubmit={handleAsk} className="flex flex-col gap-3">
             <input 
@@ -105,7 +105,7 @@ export default function QA() {
             />
             <textarea 
               rows="2" 
-              placeholder="Type your question here..." 
+              placeholder="Type your doubt here..." 
               className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary outline-none"
               value={newQuestion}
               onChange={(e) => setNewQuestion(e.target.value)}
@@ -113,7 +113,7 @@ export default function QA() {
             ></textarea>
             <div className="flex justify-end">
               <button type="submit" className="flex items-center gap-2 bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                <FiSend /> Submit Question
+                <FiSend /> Submit Doubt
               </button>
             </div>
           </form>
@@ -154,7 +154,7 @@ export default function QA() {
 
       <div className="space-y-4">
         {filteredQuestions.length === 0 && (
-          <div className="text-slate-500 p-8 text-center card bg-white">No questions found matching your filters.</div>
+          <div className="text-slate-500 p-8 text-center card bg-white">No doubts found matching your filters.</div>
         )}
         
         {filteredQuestions.map(q => (

@@ -9,6 +9,7 @@ import {
   FiCalendar, FiCheckSquare, FiCoffee, FiTruck, FiAward
 } from 'react-icons/fi';
 import { FaRupeeSign } from 'react-icons/fa';
+import SmartAlerts from '../../components/SmartAlerts';
 
 // Safe query helper
 const safeCount = async (q) => {
@@ -119,6 +120,8 @@ export default function Home() {
         )}
       </div>
 
+      {userData.role === 'student' && <SmartAlerts />}
+
       {/* Stat Cards */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 animate-pulse">
@@ -140,7 +143,7 @@ export default function Home() {
           {userData.role === 'faculty' && (
             <>
               <StatCard title="My Announcements" value={stats.totalAnnouncements} icon={FiBell} color="text-blue-700" bg="bg-blue-50" />
-              <StatCard title="Unanswered Q&A" value={stats.unansweredQuestions} icon={FiMessageCircle} color="text-rose-700" bg="bg-rose-50" />
+              <StatCard title="Unanswered Doubts" value={stats.unansweredQuestions} icon={FiMessageCircle} color="text-rose-700" bg="bg-rose-50" />
               <StatCard title="Upcoming Deadlines" value={stats.upcomingDeadlines} icon={FiCalendar} color="text-amber-700" bg="bg-amber-50" />
             </>
           )}
@@ -202,7 +205,7 @@ export default function Home() {
             {userData.role === 'student' && (
               <>
                 <QuickActionLink to="/student/complaints" icon={<FiAlertCircle />} text="Raise Complaint" color="bg-amber-50 text-amber-700 hover:bg-amber-100 ring-amber-500" />
-                <QuickActionLink to="/student/qa" icon={<FiMessageCircle />} text="Ask Question" color="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 ring-emerald-500" />
+                <QuickActionLink to="/student/qa" icon={<FiMessageCircle />} text="Ask Doubt" color="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 ring-emerald-500" />
               </>
             )}
 

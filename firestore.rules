@@ -92,7 +92,7 @@ service cloud.firestore {
       allow update, delete: if isStaff('lost_found_staff') || (isAuthenticated() && request.auth.uid == resource.data.postedByUid);
     }
 
-    // ——— New Sub-Role Module Collections ———
+    // ——— Sub-Role Module Collections ———
 
     match /placements/{docId} {
       allow read: if isAuthenticated();
@@ -107,6 +107,7 @@ service cloud.firestore {
     match /student_events/{docId} {
       allow read: if isAuthenticated();
       allow create: if isStudent() && (getUserSubRole() == 'student_council' || getUserSubRole() == 'cultural_head');
+      allow update: if isStudent(); // Permitting students to register (update attendees array)
       allow delete: if isStudent() && (getUserSubRole() == 'student_council' || getUserSubRole() == 'cultural_head');
     }
 
@@ -135,15 +136,25 @@ service cloud.firestore {
       allow write: if isFaculty() && getUserSubRole() == 'research_faculty';
     }
 
+    // ——— Leave Request System ———
+
     match /leaveRequests/{docId} {
       allow read: if isAuthenticated();
       allow create: if isStudent();
       allow update: if isFaculty();
     }
 
+    // ——— Transport Routes ———
+
     match /transportRoutes/{docId} {
       allow read: if isAuthenticated();
       allow write: if isAdmin();
+    }
+
+    // ——— Appointments System ———
+
+    match /appointments/{docId} {
+      allow read, create, update: if isAuthenticated();
     }
   }
 }
