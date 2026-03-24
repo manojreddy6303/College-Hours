@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import Sidebar from './Sidebar';
+import Chatbot from './Chatbot';
 import { Outlet } from 'react-router-dom';
 
 class ErrorBoundary extends Component {
@@ -32,6 +33,7 @@ export default function Layout() {
            <Outlet />
         </ErrorBoundary>
       </main>
+      <Chatbot />
     </div>
   );
 }
