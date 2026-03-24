@@ -1,0 +1,144 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    function getUserSubRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subRole;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+    
+    function isFaculty() {
+      return isAuthenticated() && getUserRole() == 'faculty';
+    }
+    
+    function isStudent() {
+      return isAuthenticated() && getUserRole() == 'student';
+    }
+    
+    function isStaff(subRole) {
+      return isAuthenticated() && getUserRole() == 'staff' && getUserSubRole() == subRole;
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+    }
+
+    match /announcements/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || isFaculty();
+    }
+
+    match /deadlines/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isFaculty();
+    }
+
+    match /questions/{docId} {
+      allow read, create: if isAuthenticated();
+      allow update, delete: if isFaculty() || (isAuthenticated() && request.auth.uid == resource.data.askedByUid);
+    }
+
+    match /complaints/{docId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.raisedByUid || isStaff('complaint_staff') || isAdmin());
+      allow create: if isAuthenticated();
+      allow update, delete: if isStaff('complaint_staff');
+    }
+
+    match /fees/{docId} {
+      allow read: if isStaff('fee_staff') || isAdmin() || isFaculty() || (isAuthenticated() && request.auth.uid == resource.data.studentUid);
+      allow write: if isStaff('fee_staff');
+    }
+
+    match /timetable/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaff('timetable_staff');
+    }
+
+    match /attendance/{docId} {
+      allow read: if isStaff('attendance_staff') || isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.studentUid);
+      allow write: if isStaff('attendance_staff');
+    }
+
+    match /examResults/{docId} {
+      allow read: if isStaff('exam_staff') || isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.studentUid);
+      allow write: if isStaff('exam_staff');
+    }
+
+    match /transportation/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaff('transportation_staff');
+    }
+
+    match /canteen/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaff('canteen_staff');
+    }
+
+    match /lostFound/{docId} {
+      allow read, create: if isAuthenticated();
+      allow update, delete: if isStaff('lost_found_staff') || (isAuthenticated() && request.auth.uid == resource.data.postedByUid);
+    }
+
+    // ——— New Sub-Role Module Collections ———
+
+    match /placements/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isFaculty() && getUserSubRole() == 'placement_officer';
+    }
+
+    match /dept_notices/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isFaculty() && getUserSubRole() == 'hod';
+    }
+
+    match /student_events/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isStudent() && (getUserSubRole() == 'student_council' || getUserSubRole() == 'cultural_head');
+      allow delete: if isStudent() && (getUserSubRole() == 'student_council' || getUserSubRole() == 'cultural_head');
+    }
+
+    match /sports_notices/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isStudent() && getUserSubRole() == 'sports_captain';
+    }
+
+    match /sports_registrations/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isStudent();
+    }
+
+    match /nss_activities/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isStudent() && getUserSubRole() == 'nss_volunteer';
+    }
+
+    match /nss_enrollments/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isStudent();
+    }
+
+    match /research_notices/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isFaculty() && getUserSubRole() == 'research_faculty';
+    }
+
+    match /leaveRequests/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isStudent();
+      allow update: if isFaculty();
+    }
+  }
+}
